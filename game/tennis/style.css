@@ -177,3 +177,8 @@ button:focus-visible, summary:focus-visible { outline: 2px solid #ffdf73; outlin
 .score-pop .score-current { animation:score-total-pop .5s ease both; }
 @keyframes score-total-pop { 0% { transform:scale(1); } 40% { transform:scale(1.24); } 100% { transform:scale(1); } }
 @media (prefers-reduced-motion:reduce) { .score-current,.score-plus,.score-previous,.score-detail { transition:none; } .score-pop .score-current { animation:none; } }
+
+
+/* Last month's real champion sits above #1, smaller than the five ranking rows. */
+#ranking-previous-winner { color:#ff9b32; font-size:3.3cqw; line-height:1.4; margin:0 0 2cqw; overflow-wrap:anywhere; }
+#ranking-dialog[data-mode="ranking"] #ranking-heading { margin-bottom:3%; }

@@ -11,6 +11,7 @@ const rankingUI = (() => {
   const submit=document.getElementById('ranking-submit');
   const message=document.getElementById('ranking-message');
   const table=document.getElementById('ranking-table');
+  const champion=document.getElementById('ranking-previous-winner');
   const next=document.getElementById('ranking-next');
   let reveal=null, revealNodes=[], currentNumber=null, previousNumber=null, plusSign=null, lastFrame=null, announcedRows=0, totalAnnounced=false;
   let timer, generation=0, completed=false, returnHome=false, savedId=null, runId=null, busy=false;
@@ -37,7 +38,7 @@ const rankingUI = (() => {
     document.getElementById('game-container').dataset.screen=phase;
     dialog.dataset.mode=phase;
     heading.textContent=phase==='ranking'?'ランキング':'スコア';
-    table.replaceChildren();breakdown.replaceChildren();message.textContent='';scoreText.textContent='';
+    champion.hidden=true;champion.textContent='';table.replaceChildren();breakdown.replaceChildren();message.textContent='';scoreText.textContent='';
     stageLabel.hidden=true;stagePoints.hidden=true;form.hidden=true;submit.hidden=true;next.hidden=true;next.textContent='登録せず進む';submit.disabled=false;next.disabled=false;busy=false;
     if(dialog.open)dialog.close();
     if(phase==='ranking'||phase==='result')dialog.show();else dialog.showModal();
@@ -59,6 +60,11 @@ const rankingUI = (() => {
     try {
       const data=await request('/scores?stage='+campaign.selectedStage);
       if(version!==generation)return;
+      // Never display the old all-time API response as a monthly ranking.
+      if(!/^\d{4}-\d{2}$/.test(data.month)||!Array.isArray(data.entries))throw new Error('月間ランキングのサーバー更新が必要です。');
+      heading.textContent=Number(data.month.slice(5))+'月 ランキング';
+      champion.textContent=data.previousWinner?'先月１位：'+data.previousWinner.name:'先月１位：記録なし';
+      champion.hidden=false;
       const entries=data.entries.slice(0,5);
       const t=document.createElement('table');t.setAttribute('aria-label','ベスト５');const body=t.createTBody();
       for(let i=0;i<5;i++){
@@ -152,3 +158,4 @@ const rankingUI = (() => {
   window.addEventListener('resize',position);
   return {record,result,show,position,backToOpening,advanceResult,update};
 })();
+

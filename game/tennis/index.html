@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/icon.png?v=62">
   <link rel="manifest" href="manifest.webmanifest?v=62">
   <title>AZARASHI TENNIS</title>
-  <link rel="stylesheet" href="style.css?v=reveal-78">
+  <link rel="stylesheet" href="style.css?v=monthly-79">
   <style>
     #game-container[data-screen="title"] .toolbar,
     #game-container[data-screen="title"] #status { display: none; }
@@ -18,7 +18,7 @@
 </head>
 <body>
   <div id="game-container" data-screen="title">
-    <p class="version">AZARASHI TENNIS · Version 78</p>
+    <p class="version">AZARASHI TENNIS · Version 79</p>
     <canvas id="gameCanvas" width="512" height="640"></canvas>
     
     <p id="status" role="status">読み込み中</p>
@@ -63,6 +63,7 @@
       <h1 id="ranking-heading"></h1>
       <p id="ranking-score"></p>
       <div id="ranking-breakdown"></div>
+      <p id="ranking-previous-winner" hidden></p>
       <div id="ranking-table"></div>
       <p id="ranking-message" role="status"></p>
       <button id="ranking-submit" type="submit" form="ranking-form">ホームに戻る</button>
@@ -72,10 +73,11 @@
   <script defer src="ranking-config.js?v=reveal-78"></script>
   <script defer src="scoring.js?v=reveal-78"></script>
   <script defer src="score-reveal.js?v=reveal-78"></script>
-  <script defer src="ranking.js?v=reveal-78"></script>
+  <script defer src="ranking.js?v=monthly-79"></script>
   <script defer src="main.js?v=reveal-78"></script>
 </body>
 </html>
+
 
 
 

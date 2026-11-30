@@ -10,3 +10,6 @@ CREATE TABLE IF NOT EXISTS scores (
 );
 CREATE INDEX IF NOT EXISTS scores_ranking ON scores(start_stage,score DESC,continues ASC,created_at ASC,id ASC);
 CREATE INDEX IF NOT EXISTS scores_throttle ON scores(client,created_at);
+
+
+CREATE INDEX IF NOT EXISTS scores_month ON scores(start_stage,created_at);

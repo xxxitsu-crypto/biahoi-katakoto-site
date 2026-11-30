@@ -8,6 +8,24 @@ const headers={
   'Vary':'Origin',
 };
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers});
+// Calendar boundaries are JST, independent of the server's local timezone.
+function monthAt(now){return new Date(now+9*60*60*1000).toISOString().slice(0,7);}
+function monthRange(month){
+ const [year,m]=month.split('-').map(Number);
+ return {start:Date.UTC(year,m-1,1)-9*60*60*1000,end:Date.UTC(year,m,1)-9*60*60*1000};
+}
+function initialEntries(month,stage){
+ if(month<'2026-12')return [];
+ let state=2166136261;
+ for(const c of month)state=Math.imul(state^c.charCodeAt(0),16777619)>>>0;
+ const names=['アザラシ','茶色アザラシ','マルチーズ','A.Gala','アザラシ'];
+ const used=new Set();
+ return names.map((name,i)=>{
+  let score;do{state=(Math.imul(state,1664525)+1013904223)>>>0;score=300+(state%51)*5;}while(used.has(score));used.add(score);
+  return {id:`initial-${month}-${stage}-${i}`,name,score,continues:0,cleared:0,seeded:true,created_at:monthRange(month).end};
+ });
+}
+const compare=(a,b)=>b.score-a.score||a.continues-b.continues||a.created_at-b.created_at||String(a.id).localeCompare(String(b.id));
 export default {
   async fetch(request,env) {
     if(request.headers.get('Origin') && request.headers.get('Origin')!=='https://xxxitsu-crypto.github.io')return json({error:'origin'},403);
@@ -18,8 +36,12 @@ export default {
       if(request.method==='GET') {
         const stage=Number(url.searchParams.get('stage')||1);
         if(![1,2,3].includes(stage))return json({error:'stage'},400);
-        const {results}=await env.DB.prepare('SELECT id,name,score,continues,cleared FROM scores WHERE start_stage=? ORDER BY score DESC,continues ASC,created_at ASC,id ASC LIMIT 10').bind(stage).all();
-        return json({entries:results});
+        const month=monthAt(Date.now()),{start,end}=monthRange(month);
+        const previousMonth=monthAt(start-1),previous=monthRange(previousMonth);
+        const {results}=await env.DB.prepare('SELECT id,name,score,continues,cleared,created_at FROM scores WHERE start_stage=? AND created_at>=? AND created_at<? ORDER BY score DESC,continues ASC,created_at ASC,id ASC LIMIT 5').bind(stage,start,end).all();
+        const previousWinner=await env.DB.prepare('SELECT id,name,score FROM scores WHERE start_stage=? AND created_at>=? AND created_at<? ORDER BY score DESC,continues ASC,created_at ASC,id ASC LIMIT 1').bind(stage,previous.start,previous.end).first();
+        const entries=[...results,...initialEntries(month,stage)].sort(compare).slice(0,5).map(({created_at,...entry})=>entry);
+        return json({month,previousMonth,previousWinner:previousWinner||null,entries});
       }
       if(request.method!=='POST')return json({error:'method'},405);
       if(!request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'content type'},415);
@@ -45,3 +67,4 @@ export default {
     }catch {return json({error:'server error'},500);}
   }
 };
+

@@ -180,5 +180,6 @@ button:focus-visible, summary:focus-visible { outline: 2px solid #ffdf73; outlin
 
 
 /* Last month's real champion sits above #1, smaller than the five ranking rows. */
-#ranking-previous-winner { color:#ff9b32; font-size:3.3cqw; line-height:1.4; margin:0 0 2cqw; overflow-wrap:anywhere; }
-#ranking-dialog[data-mode="ranking"] #ranking-heading { margin-bottom:3%; }
+#ranking-previous-winner { color:#ffff00; font-size:3.3cqw; line-height:1.2; margin:0 0 2pt; overflow-wrap:anywhere; }
+#ranking-dialog[data-mode="ranking"] #ranking-heading { margin-bottom:2pt; font-weight:700; font-synthesis:weight; }
+#ranking-dialog[data-mode="ranking"] #ranking-table tr:first-child td { padding-top:0; }

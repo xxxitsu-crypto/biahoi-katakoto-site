@@ -21,7 +21,7 @@ const rankingUI = (() => {
     ticker.hidden=!visible||!tickerText.textContent;
     if(!visible)return;
     const b=canvas.getBoundingClientRect();
-    Object.assign(ticker.style,{left:b.left+'px',top:(b.top+b.height*.265)+'px',width:b.width+'px',height:b.height*.035+'px',fontSize:b.width*.025+'px'});
+    Object.assign(ticker.style,{left:b.left+'px',top:(b.top+b.height*.265)+'px',width:b.width+'px',height:b.height*.035+'px',fontSize:b.width*.030+'px'});
     ticker.style.setProperty('--travel',b.width+'px');
     const month=new Date(Date.now()+9*3600000).toISOString().slice(0,7);
     const key=month+'-'+campaign.selectedStage;

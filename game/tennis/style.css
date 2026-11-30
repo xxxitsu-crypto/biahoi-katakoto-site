@@ -187,10 +187,10 @@ button:focus-visible, summary:focus-visible { outline: 2px solid #ffdf73; outlin
 /* Collapse score-only elements so their margins cannot separate ranking headings. */
 #ranking-dialog[data-mode="ranking"] #ranking-score,
 #ranking-dialog[data-mode="ranking"] #ranking-breakdown { display:none; }
-#ranking-dialog[data-mode="ranking"] #ranking-heading { margin-bottom:0; line-height:1.05; }
+#ranking-dialog[data-mode="ranking"] #ranking-heading { margin-bottom:1pt; line-height:1.05; }
 #ranking-dialog[data-mode="ranking"] #ranking-previous-winner { margin:0 0 1pt; line-height:1.05; }
 #opening-champion { position:fixed; z-index:2; overflow:hidden; pointer-events:none; color:#ffff00; font-family:ArcadeDot,monospace; line-height:1.1; }
 #opening-champion[hidden] { display:none; }
-#opening-champion span { display:block; width:max-content; white-space:nowrap; animation:champion-scroll 7s linear infinite; }
+#opening-champion span { display:block; width:max-content; white-space:nowrap; animation:champion-scroll 10s linear infinite; }
 @keyframes champion-scroll { from { transform:translateX(var(--travel)); } to { transform:translateX(-100%); } }
 @media(prefers-reduced-motion:reduce) { #opening-champion span { animation:none; margin:auto; } }

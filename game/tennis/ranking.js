@@ -13,6 +13,26 @@ const rankingUI = (() => {
   const table=document.getElementById('ranking-table');
   const champion=document.getElementById('ranking-previous-winner');
   const next=document.getElementById('ranking-next');
+  const ticker=document.createElement('div');ticker.id='opening-champion';ticker.hidden=true;
+  const tickerText=document.createElement('span');ticker.append(tickerText);document.body.append(ticker);
+  let championKey='', championPending=false, championRetry=0;
+  function updateChampion(now){
+    const visible=screen.phase==='title';
+    ticker.hidden=!visible||!tickerText.textContent;
+    if(!visible)return;
+    const b=canvas.getBoundingClientRect();
+    Object.assign(ticker.style,{left:b.left+'px',top:(b.top+b.height*.265)+'px',width:b.width+'px',height:b.height*.035+'px',fontSize:b.width*.025+'px'});
+    ticker.style.setProperty('--travel',b.width+'px');
+    const month=new Date(Date.now()+9*3600000).toISOString().slice(0,7);
+    const key=month+'-'+campaign.selectedStage;
+    if(key===championKey||championPending||now<championRetry)return;
+    tickerText.textContent='';ticker.hidden=true;championPending=true;
+    request('/scores?stage='+campaign.selectedStage).then(data=>{
+      if(!/^\d{4}-\d{2}$/.test(data.month))throw new Error('monthly response required');
+      championKey=key;
+      tickerText.textContent=data.previousWinner?'先月１位：'+data.previousWinner.name:'';
+    }).catch(()=>{championRetry=now+60000;}).finally(()=>{championPending=false;});
+  }
   let reveal=null, revealNodes=[], currentNumber=null, previousNumber=null, plusSign=null, lastFrame=null, announcedRows=0, totalAnnounced=false;
   let timer, generation=0, completed=false, returnHome=false, savedId=null, runId=null, busy=false;
   const clean=value=>Array.from(value.normalize('NFC').replace(/[\p{Cc}\p{Cf}]/gu,'').trim()).slice(0,6).join('');
@@ -116,6 +136,7 @@ const rankingUI = (() => {
     if(state.done){next.disabled=false;next.textContent='次へ';scoreText.setAttribute('aria-label','合計スコア '+state.score);}
   }
   function update(now){
+    updateChampion(now);
     if(!reveal||screen.phase!=='result'){lastFrame=null;return;}
     if(document.hidden){lastFrame=null;return;}
     const delta=lastFrame===null?0:Math.min(100,Math.max(0,now-lastFrame));lastFrame=now;

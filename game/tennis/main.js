@@ -1755,10 +1755,29 @@ class Ball {
   draw(context) {
     const shown=this.pointFlight??this;
     if(this.pointFlight&&(shown.ticks<=0||shown.y < -30||shown.x < -20||shown.x > 276))return;
-    context.fillStyle = 'rgba(0,0,0,0.45)';
-    context.beginPath();
-    context.ellipse(shown.x, shown.y, this.radius, this.radius * 0.5, 0, 0, Math.PI * 2);
-    context.fill();
+    // Stage 1 has sky, a vertical wall, then the court floor.
+    // Keep the shadow on its receiving surface instead of painting it in the sky.
+    const projectedY = campaign.stage === 1 ? projectCourt(shown.x, shown.y).y : 0;
+    if (campaign.stage !== 1 || projectedY >= 118) {
+      context.save();
+      if (campaign.stage === 1) {
+        const scale = projectCourt(shown.x, shown.y).scale;
+        const boundary = projectedY < 168 ? 118 : 168;
+        const limit = projectedY < 168 ? 168 : VIEW.height;
+        context.beginPath();
+        context.rect(shown.x - 500, shown.y + (boundary - projectedY) / scale,
+          1000, (limit - boundary) / scale);
+        context.clip();
+      }
+      context.fillStyle = 'rgba(0,0,0,0.45)';
+      context.beginPath();
+      if (campaign.stage === 1 && projectedY < 168)
+        context.ellipse(shown.x, shown.y, this.radius * 0.65, this.radius * 1.3, 0, 0, Math.PI * 2);
+      else
+        context.ellipse(shown.x, shown.y, this.radius, this.radius * 0.5, 0, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
     context.fillStyle = '#ffff33';
     context.beginPath();
     context.arc(shown.x, shown.y - Math.max(0, shown.z), this.radius, 0, Math.PI * 2);
